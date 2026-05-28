@@ -42,4 +42,10 @@ export class UserService {
   async delete(id: string) {
     await db.delete(users).where(eq(users.id, id))
   }
+
+  async findByVerificationToken(token: string) {
+    return db.query.users.findFirst({
+      where: eq(users.verificationToken, token)
+    })
+  }
 }
