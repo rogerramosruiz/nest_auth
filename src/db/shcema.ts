@@ -26,9 +26,13 @@ export const users = pgTable('users', {
   updatedAt: timestamp('updated_at').defaultNow().notNull(),
 });
 
-export const taskStatusEnum = pgEnum('task_status', ['todo', 'in_progress', 'done']);
+export const taskStatusEnum = pgEnum('task_status', [
+  'todo',
+  'in_progress',
+  'done',
+]);
 
-export const tasks = pgTable('tasks', { 
+export const tasks = pgTable('tasks', {
   id: uuid('id').defaultRandom().primaryKey(),
   title: text('title').notNull(),
   description: text('description'),
