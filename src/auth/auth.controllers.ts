@@ -21,7 +21,7 @@ import type { Request, Response } from 'express'
 import { AuthService } from './auth.service'
 import { RegisterDto } from './dto/register.dto'
 import { LoginDto } from './dto/login.dto'
-import { Public } from '../common/decorators/public.decorators'
+import { Public } from 'src/common/decorators/public.decorators'
 import { CurrentUser } from 'src/common/decorators/current-user.decorator'
 import type { User } from 'src/db/shcema'
 

@@ -16,7 +16,6 @@ import type { RegisterDto } from './dto/register.dto'
 import type { LoginDto } from './dto/login.dto'
 import type { Response } from 'express'
 import type { User } from 'src/db/shcema'
-import { access } from 'fs'
 
 @Injectable()
 export class AuthService {
@@ -135,7 +134,8 @@ export class AuthService {
       throw new UnauthorizedException('Invalid or expired refresh token')
     }
 
-    const user = await this.userService.findByEmail(payload.sub)
+    const user = await this.userService.findByEmail(payload.email)
+
     if (!user || !user.refreshTokenHash)
       throw new UnauthorizedException('Invalid refresh token')
 
