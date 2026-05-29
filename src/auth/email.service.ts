@@ -33,7 +33,7 @@ export class EmailService {
     const fromUser = this.configService.get<string>('SMTP_USER')
 
     const mailOptions: Options = {
-      from: `devs" <${fromUser}>`,
+      from: `"devs" <${fromUser}>`,
       to: options.to,
       subject: options.subject,
       text: options.text,

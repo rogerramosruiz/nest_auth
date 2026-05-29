@@ -48,4 +48,10 @@ export class UserService {
       where: eq(users.verificationToken, token)
     })
   }
+
+  async findByResetToken(token: string) {
+    return db.query.users.findFirst({
+      where: eq(users.resetToken, token)
+    })
+  }
 }

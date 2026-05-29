@@ -188,4 +188,48 @@ export class AuthService {
       }
     }
   }
+
+  async forgotPassword(email: string) {
+    const user = await this.userService.findByEmail(email)
+    const message = {
+      message:
+        'If an accout with that email exists, a reset link has been sent.'
+    }
+    if (!user) return message
+
+    const resetToken = crypto.randomBytes(32).toString('hex')
+    const resetTokenExpiresAt = new Date(Date.now() + 60 * 60 * 1000) // 1 hr
+
+    await this.userService.update(user.id, {
+      resetToken,
+      resetTokenExpiresAt
+    })
+
+    this.emailService.sendPasswordResetEmail(user.email, resetToken)
+    return message
+  }
+
+  async resetPassword(token: string, newPassword: string) {
+    const user = await this.userService.findByResetToken(token)
+
+    if (!user || !user.resetToken)
+      throw new BadRequestException('Invalid token')
+
+    if (user.resetTokenExpiresAt && user.resetTokenExpiresAt < new Date())
+      throw new BadRequestException(
+        'Reset token has expired. Please request a new one'
+      )
+
+    const passwordHash = await bcrypt.hash(newPassword, 12)
+
+    await this.userService.update(user.id, {
+      passwordHash,
+      resetToken: null,
+      refreshTokenExpiresAt: null
+    })
+
+    return {
+      message: 'Pasword reset successful. You can log in'
+    }
+  }
 }
