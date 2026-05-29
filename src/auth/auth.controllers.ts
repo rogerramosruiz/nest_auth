@@ -26,6 +26,7 @@ import { CurrentUser } from 'src/common/decorators/current-user.decorator'
 import type { User } from 'src/db/shcema'
 import { ForgotPasswordDto } from './dto/forgot-password.dto'
 import { ResetPasswordDto } from './dto/reset-password.dto'
+import { Throttle } from '@nestjs/throttler'
 
 @ApiTags('Auth')
 @Controller('auth')
@@ -52,7 +53,7 @@ export class AuthController {
   }
 
   // POST /api/auth/login
-
+  @Throttle({ default: { ttl: 60_000, limit: 5 } })
   @Public()
   @Post('login')
   @HttpCode(HttpStatus.OK)
@@ -108,6 +109,7 @@ export class AuthController {
   }
 
   // POST /api/auth/forgot-password
+  @Throttle({ default: { ttl: 60_000, limit: 3 } })
   @Public()
   @Post('forgot-password')
   @HttpCode(HttpStatus.OK)

@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common'
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler'
 import { ConfigModule } from '@nestjs/config'
 import { UserModule } from './users/users.module'
 import { AuthModule } from './auth/auth.module'
@@ -7,10 +8,16 @@ import { JwtAuthGuard } from './common/guards/jwt-auth.guard'
 import { JwtModule } from '@nestjs/jwt'
 import { RolesGuard } from './common/guards/roles.guard'
 import { TasksModule } from './tasks/tasks.module'
-import { AdminModule } from './admin/admin.module';
+import { AdminModule } from './admin/admin.module'
 
 @Module({
   imports: [
+    ThrottlerModule.forRoot([
+      {
+        ttl: 60_000,
+        limit: 20
+      }
+    ]),
     ConfigModule.forRoot({
       isGlobal: true,
       expandVariables: true // For variable interpolation on .env
@@ -22,6 +29,10 @@ import { AdminModule } from './admin/admin.module';
     AdminModule
   ],
   providers: [
+    {
+      provide: APP_GUARD,
+      useClass: ThrottlerGuard
+    },
     {
       provide: APP_GUARD,
       useClass: JwtAuthGuard
